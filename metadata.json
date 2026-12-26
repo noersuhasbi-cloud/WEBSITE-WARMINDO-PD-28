@@ -1,0 +1,6 @@
+{
+  "name": "WARKOP PD 28 — Warmindo & Spesialis Bubur Hangat",
+  "description": "Landing page pemesanan cepat via WhatsApp, Mode Patungan, Menu Rahasia, dan Paket Jumat Berkah WARKOP PD 28 Utan Kayu – Matraman, Jakarta Timur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

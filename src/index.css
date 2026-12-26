@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-editorial: "Instrument Serif", Georgia, serif;
+
+  --color-canvas: #FFFDF7;
+  --color-surface: #FFFFFF;
+  --color-hairline: #EEDCC8;
+  --color-ink: #18110F;
+  --color-muted: #5C514B;
+
+  --color-brand-red: #D92638;
+  --color-brand-red-hover: #B91C1C;
+  --color-brand-maroon: #5C0D18;
+
+  --color-brand-gold: #FACC15;
+  --color-brand-gold-soft: #FEF9C3;
+  --color-pattern-cream: #FDE68A;
+  --color-pattern-blush: #FCE7E9;
+
+  --color-wa: #15803D;
+  --color-wa-hover: #166534;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+}
+
+/* Kanvas dasar krem gading hangat (#FFFDF7) dengan gradasi lembut merah-kuning spanduk */
+.pd28-canvas-bg {
+  background-color: #FFFDF7;
+  background-image: linear-gradient(
+    180deg,
+    #FFFDF7 0%,
+    #FEF9E7 32%,
+    #FDF3F0 68%,
+    #FFFDF7 100%
+  );
+}
+
+/* Gradasi resmi spanduk WARKOP PD 28 */
+.grad-golden-sun {
+  background-image: linear-gradient(135deg, #FDE047 0%, #FACC15 48%, #F59E0B 100%);
+}
+
+.grad-soft-gold {
+  background-image: linear-gradient(180deg, #FEF9C3 0%, #FDE68A 100%);
+}
+
+.grad-crimson-maroon {
+  background-image: linear-gradient(135deg, #D92638 0%, #B91C1C 45%, #881337 100%);
+}
+
+.grad-warm-sunset {
+  background-image: linear-gradient(135deg, #FACC15 0%, #F59E0B 45%, #B91C1C 100%);
+}
+
+/* Permukaan kartu konten lembut (ringan tanpa backdrop-blur berat di mobile, kaca halus di desktop) */
+.surface-glass-card {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-color: rgba(238, 220, 200, 0.78);
+}
+
+@media (min-width: 768px) {
+  .surface-glass-card {
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-shadow {
+  box-shadow: 0 6px 20px -12px rgba(24, 17, 15, 0.07);
+}
+
+.card-shadow-hover {
+  box-shadow: 0 14px 32px -16px rgba(24, 17, 15, 0.12);
+}
+
+/* Sembunyikan scrollbar di bar navigasi/carousel mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom modern range slider untuk Kalkulator B2B */
+input[type="range"].pd28-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type="range"].pd28-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #C41E2E;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(24, 17, 15, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].pd28-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+input[type="range"].pd28-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #C41E2E;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(24, 17, 15, 0.22);
+  cursor: pointer;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-toast-pop {
+  animation: toastPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-sheet-up,
+  .animate-toast-pop {
+    animation: none;
+  }
+}
