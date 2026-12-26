@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { warkopData } from '../config/warkopData';
 import {
+  buildGeneralInquiryWhatsAppMessage,
   buildWhatsAppUrl,
   formatHourDot,
   WibStatus,
@@ -39,9 +40,7 @@ export function TopBar({
     ? warkopData.busyBannerText
     : warkopData.liveBannerText;
 
-  const quickWaHref = buildWhatsAppUrl(
-    `Halo ${warkopData.brandName}, saya mau pesan cepat / tanya menu yang ready sekarang.`,
-  );
+  const quickWaHref = buildWhatsAppUrl(buildGeneralInquiryWhatsAppMessage());
 
   return (
     <>

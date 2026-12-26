@@ -10,6 +10,14 @@
  * ============================================================================
  */
 
+export const WA_PHONE = '6289603297246';
+
+export const PAYMENT_INFO = {
+  bank: 'BNI',
+  accountNumber: '[ISI_NO_REKENING_BNI]',
+  accountName: '[ISI_NAMA_PEMILIK_REKENING]',
+} as const;
+
 export type MenuCategory =
   | 'Semua'
   | 'Bubur Spesial'
@@ -172,7 +180,7 @@ export const warkopData: WarkopConfig = {
   areaLabel: 'WARMINDO · UTAN KAYU – MATRAMAN',
 
   // Nomor WhatsApp resmi kasir Warkop PD 28 (+62 896-0329-7246)
-  whatsappNumber: '6289603297246',
+  whatsappNumber: WA_PHONE,
 
   // Tautan Google Maps & Embed resmi Warkop PD 28
   googleMapsUrl:

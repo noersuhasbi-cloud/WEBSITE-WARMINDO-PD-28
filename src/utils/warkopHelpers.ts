@@ -1,4 +1,10 @@
-import { CustomOption, MenuItem, warkopData } from '../config/warkopData';
+import {
+  CustomOption,
+  MenuItem,
+  PAYMENT_INFO,
+  WA_PHONE,
+  warkopData,
+} from '../config/warkopData';
 
 export type DeliveryMethod =
   | 'pickup'
@@ -118,14 +124,14 @@ export function getCartTotalQty(items: CartEntry[]): number {
 
 export function buildWhatsAppUrl(
   message: string,
-  phone: string = warkopData.whatsappNumber,
+  phone: string = WA_PHONE,
 ): string {
   const cleanPhone = phone.replace(/[^0-9]/g, '');
-  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message.trim())}`;
 }
 
 export function buildShareWhatsAppUrl(message: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/?text=${encodeURIComponent(message.trim())}`;
 }
 
 export const DELIVERY_METHOD_LABELS: Record<
@@ -135,24 +141,35 @@ export const DELIVERY_METHOD_LABELS: Record<
   pickup: {
     title: 'Ambil Sendiri (Click & Collect)',
     subtitle: 'Bebas antre & bebas ongkir — siap ±10–15 menit',
-    waLabel: 'Ambil Sendiri (Click & Collect — Bebas Antre)',
+    waLabel: 'Ambil sendiri (bebas antre)',
   },
   dine_in: {
     title: 'Makan di Tempat (Dine-In)',
     subtitle: 'Pesan dulu dari jalan, datang langsung disajikan hangat',
-    waLabel: 'Makan di Tempat (Booking & Langsung Masak)',
+    waLabel: 'Makan di tempat (pesan dulu, datang langsung siap)',
   },
   bike_local: {
     title: 'Antar Sepeda Lokal (<1 km)',
     subtitle: `Khusus radius <1 km, min. belanja ${formatRupiah(warkopData.localBikeMinOrder)} (jam tenang)`,
-    waLabel: 'Antar Sepeda Lokal (<1 km)',
+    waLabel: 'Antar sepeda lokal (radius di bawah 1 km)',
   },
   instant_courier: {
     title: 'Kirim GoSend / GrabExpress',
     subtitle: 'Radius 1–4 km, ongkir sesuai aplikasi ditanggung pembeli',
-    waLabel: 'Kirim Kurir Instan (GoSend / GrabExpress)',
+    waLabel: 'Kirim kurir instan (GoSend / GrabExpress)',
   },
 };
+
+function formatCartItemLine(entry: CartEntry): string {
+  const unitPrice = getCartEntryUnitPrice(entry);
+  const lineTotal = unitPrice * entry.quantity;
+  const optionLabels = Array.isArray(entry.selectedOptions)
+    ? entry.selectedOptions.map((o) => o.label).filter(Boolean)
+    : [];
+  const optionSuffix =
+    optionLabels.length > 0 ? ` (${optionLabels.join(', ')})` : '';
+  return `- ${entry.name} x${entry.quantity}${optionSuffix} (${formatRupiah(lineTotal)})`;
+}
 
 export function buildCartWhatsAppMessage(params: {
   items: CartEntry[];
@@ -184,69 +201,55 @@ export function buildCartWhatsAppMessage(params: {
     grouped.size > 1 || (grouped.size === 1 && !grouped.has('__tanpa_nama__'));
 
   const lines: string[] = [
-    `*PESANAN BARU — ${warkopData.brandName}*`,
-    `--------------------------------`,
-    `*Nama Pemesan:* ${customerName.trim() || 'Pelanggan Web'}`,
-    `*Metode:* ${DELIVERY_METHOD_LABELS[deliveryMethod].waLabel}`,
-    ``,
-    `*Rincian Pesanan:*`,
+    'Halo Warkop PD 28, saya ingin pesan terlebih dahulu ya:',
+    '',
+    '*Detail Pesanan*',
   ];
 
   if (hasMultiplePeople) {
+    let groupIndex = 0;
     for (const [personKey, group] of grouped.entries()) {
+      if (groupIndex > 0) {
+        lines.push('');
+      }
       const heading =
         personKey === '__tanpa_nama__'
           ? 'Pesanan Umum'
           : `Untuk: ${group.displayName}`;
       lines.push(`*${heading}*`);
       for (const entry of group.entries) {
-        const unitPrice = getCartEntryUnitPrice(entry);
-        const lineTotal = unitPrice * entry.quantity;
-        const secretTag = entry.isSecret ? ' [Menu Rahasia]' : '';
-        lines.push(
-          `• ${entry.quantity}x ${entry.name}${secretTag} — ${formatRupiah(lineTotal)}`,
-        );
-        if (entry.selectedOptions.length > 0) {
-          lines.push(
-            `   _Custom: ${entry.selectedOptions.map((o) => o.label).join(', ')}_`,
-          );
-        }
+        lines.push(formatCartItemLine(entry));
       }
-      lines.push('');
+      groupIndex += 1;
     }
   } else {
     for (const entry of items) {
-      const unitPrice = getCartEntryUnitPrice(entry);
-      const lineTotal = unitPrice * entry.quantity;
-      const secretTag = entry.isSecret ? ' [Menu Rahasia]' : '';
-      lines.push(
-        `• ${entry.quantity}x ${entry.name}${secretTag} — ${formatRupiah(lineTotal)}`,
-      );
-      if (entry.selectedOptions.length > 0) {
-        lines.push(
-          `   _Custom: ${entry.selectedOptions.map((o) => o.label).join(', ')}_`,
-        );
-      }
+      lines.push(formatCartItemLine(entry));
     }
-    lines.push('');
   }
 
-  lines.push(`*Estimasi Total:* ${formatRupiah(subtotal)}`);
-
+  lines.push('');
+  lines.push(`*Total Estimasi:* ${formatRupiah(subtotal)}`);
+  lines.push(`*Metode Pesan:* ${DELIVERY_METHOD_LABELS[deliveryMethod].waLabel}`);
   if (deliveryMethod === 'instant_courier') {
-    lines.push(`_Catatan Ongkir: Kurir instan (GoSend/GrabExpress) ditanggung pembeli._`);
+    lines.push(
+      '*Catatan Ongkir:* Ongkir kurir instan (GoSend / GrabExpress) ditanggung pembeli.',
+    );
   }
-
+  lines.push(`*Nama Pemesan:* ${customerName.trim() || '...'}`);
+  lines.push(`*Rencana Ambil / Catatan:* ${notes.trim() || '...'}`);
   if (needPosReceipt) {
-    lines.push(`*Struk / Nota Rapi:* Ya, mohon sertakan struk/nota rapi (buat kas / kantor).`);
+    lines.push('*Struk / Nota Rapi:* Ya, mohon sertakan struk atau nota rapi.');
   }
 
-  if (notes.trim()) {
-    lines.push(`*Catatan Tambahan:* ${notes.trim()}`);
-  }
-
-  lines.push(``);
-  lines.push(`Terima kasih, mohon konfirmasi ya!`);
+  lines.push('');
+  lines.push('*Info Pembayaran (Transfer di Awal)*');
+  lines.push(`Bank ${PAYMENT_INFO.bank}: ${PAYMENT_INFO.accountNumber}`);
+  lines.push(`a.n. ${PAYMENT_INFO.accountName}`);
+  lines.push('');
+  lines.push(
+    'Saya akan segera kirimkan bukti transfernya di chat ini agar pesanan bisa langsung diproses. Terima kasih!',
+  );
 
   return lines.join('\n');
 }
@@ -275,30 +278,42 @@ export function buildB2BWhatsAppMessage(params: {
   } = params;
 
   const extras: string[] = [];
-  if (includeSticker) extras.push('Stiker Ucapan / Nama Donatur');
-  if (includePhotoProof) extras.push('Foto Bukti Serah Terima ke Lokasi');
-  if (includePosReceipt) extras.push('Struk / Kuitansi Rapi (Bisa untuk SPJ)');
+  if (includeSticker) extras.push('Stiker ucapan / nama donatur');
+  if (includePhotoProof) extras.push('Foto bukti serah terima ke lokasi');
+  if (includePosReceipt) extras.push('Struk / kuitansi rapi (bisa untuk SPJ)');
+
+  const quantityDetail =
+    bonusCups > 0
+      ? `${cups} Cup (bonus gratis ${bonusCups} cup, total ${cups + bonusCups} cup)`
+      : `${cups} Cup`;
+
+  const courierDetail = freeCourier
+    ? `Subsidi kurir instan termasuk untuk paket minimal ${warkopData.b2bPackages.freeCourierThreshold} cup area Matraman–Utan Kayu`
+    : 'Kurir instan (GoSend / GrabExpress) terjadwal area Matraman–Utan Kayu';
 
   const lines = [
-    `*PESANAN RAME-RAME / JUMAT BERKAH — ${warkopData.brandName}*`,
-    `--------------------------------`,
-    `*Jumlah Pesanan:* ${cups} Cup${bonusCups > 0 ? ` (+ Bonus Gratis ${bonusCups} Cup = Total ${cups + bonusCups} Cup)` : ''}`,
-    `*Varian Bubur:* ${variant} (Santan dipisah agar tetap segar)`,
-    `*Perkiraan Biaya:* ${formatRupiah(estimatedTotal)}`,
-    `*Pengiriman (Pre-Order H-1):* ${
-      freeCourier
-        ? 'Subsidi Kurir Instan Termasuk (Paket >= 50 Cup, area Matraman–Utan Kayu)'
-        : 'Kurir Instan (GoSend/GrabExpress) terjadwal'
-    }`,
-    `*Fasilitas Dipilih:* ${extras.length > 0 ? extras.join(', ') : 'Standar kemasan higienis'}`,
+    'Halo Warkop PD 28, saya ingin melakukan pemesanan untuk acara / Jumat Berkah dengan detail berikut:',
+    '',
+    '*Detail Pesanan*',
+    `- Jumlah: ${quantityDetail}`,
+    `- Varian Bubur: ${variant} (santan dipisah agar tetap segar)`,
+    `- Perkiraan Biaya: ${formatRupiah(estimatedTotal)}`,
+    `- Pengiriman (Pre-Order H-1): ${courierDetail}`,
+    `- Fasilitas Dipilih: ${extras.length > 0 ? extras.join(', ') : 'Standar kemasan higienis'}`,
   ];
 
   if (eventNote.trim()) {
-    lines.push(`*Jadwal / Lokasi Acara:* ${eventNote.trim()}`);
+    lines.push(`- Jadwal / Lokasi Acara: ${eventNote.trim()}`);
   }
 
   lines.push('');
-  lines.push('Halo Warkop PD 28, saya ingin cek ketersediaan slot untuk paket di atas. Terima kasih!');
+  lines.push('*Info Pembayaran (Wajib DP / Transfer di Awal)*');
+  lines.push(`Bank ${PAYMENT_INFO.bank}: ${PAYMENT_INFO.accountNumber}`);
+  lines.push(`a.n. ${PAYMENT_INFO.accountName}`);
+  lines.push('');
+  lines.push(
+    'Mohon konfirmasi ketersediaan jadwalnya ya. Setelah disetujui, saya akan langsung transfer dan mengirimkan bukti pembayarannya agar pesanan segera dijadwalkan. Terima kasih!',
+  );
 
   return lines.join('\n');
 }
@@ -309,20 +324,41 @@ export function buildPorsiGantungWhatsAppMessage(
 ): string {
   const total = portions * warkopData.porsiGantungPricePerPortion;
   const lines = [
-    `*TITIP PROGRAM PORSI GANTUNG — ${warkopData.brandName}*`,
-    `--------------------------------`,
-    `Halo Warkop PD 28, saya ingin menitipkan *${portions} Porsi Gantung* (estimasi ${formatRupiah(total)}) untuk abang ojol atau warga sekitar yang membutuhkan.`,
+    'Halo Warkop PD 28, saya ingin menitipkan *Porsi Gantung* untuk abang ojol atau warga sekitar yang membutuhkan.',
+    '',
+    '*Detail Titipan*',
+    `- Paket: ${portions} Porsi Gantung`,
+    `- Estimasi Donasi: ${formatRupiah(total)}`,
   ];
 
   if (donorName && donorName.trim()) {
-    lines.push(`*Atas Nama / Doa Singkat:* ${donorName.trim()}`);
+    lines.push(`- Atas Nama / Doa Singkat: ${donorName.trim()}`);
   }
 
+  lines.push('');
+  lines.push('*Info Pembayaran (Transfer di Awal)*');
+  lines.push(`Bank ${PAYMENT_INFO.bank}: ${PAYMENT_INFO.accountNumber}`);
+  lines.push(`a.n. ${PAYMENT_INFO.accountName}`);
+  lines.push('');
   lines.push(
-    `Mohon info nomor QRIS/rekening dan nanti boleh kabari transparansi penyalurannya ya. Terima kasih!`,
+    'Sebentar lagi saya kirimkan bukti transfernya ya. Nanti mohon kabari juga dokumentasi atau info penyalurannya. Terima kasih banyak!',
   );
 
   return lines.join('\n');
+}
+
+export function buildGeneralInquiryWhatsAppMessage(): string {
+  return 'Halo Warkop PD 28, saya ingin tanya-tanya atau pesan menu dari website. Apakah saat ini sedang buka dan menu tersedia? Terima kasih!';
+}
+
+export function buildReferralShareWhatsAppMessage(): string {
+  return [
+    'Halo, yuk makan bareng di *Warkop PD 28 (Utan Kayu, Matraman)*!',
+    '',
+    'Lagi ada promo *Traktir Teman Baru*: kalau kamu baru pertama kali mampir berdua sama aku dan tunjukkan halaman website mereka ke kasir, kamu langsung dapat *gratis tambah telur atau es teh manis*.',
+    '',
+    'Buka setiap hari pukul 07.00–02.00 WIB. Kapan nih kita mampir bareng?',
+  ].join('\n');
 }
 
 export function makeCartKey(

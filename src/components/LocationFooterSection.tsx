@@ -10,7 +10,11 @@ import {
   ReceiptText,
 } from 'lucide-react';
 import { warkopData } from '../config/warkopData';
-import { buildWhatsAppUrl, WibStatus } from '../utils/warkopHelpers';
+import {
+  buildGeneralInquiryWhatsAppMessage,
+  buildWhatsAppUrl,
+  WibStatus,
+} from '../utils/warkopHelpers';
 import { DarkBlockGoldMotif } from './GeometricBackdrop';
 import { GeometricSideRail } from './GeometricSideRails';
 
@@ -21,9 +25,7 @@ interface LocationFooterSectionProps {
 export function LocationFooterSection({
   wibStatus,
 }: LocationFooterSectionProps) {
-  const quickWaHref = buildWhatsAppUrl(
-    `Halo ${warkopData.brandName}, saya mau tanya info menu / lokasi warung.`,
-  );
+  const quickWaHref = buildWhatsAppUrl(buildGeneralInquiryWhatsAppMessage());
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -1,18 +1,15 @@
 import { ExternalLink, Send, Star, UserPlus } from 'lucide-react';
 import { warkopData } from '../config/warkopData';
-import { buildShareWhatsAppUrl } from '../utils/warkopHelpers';
+import {
+  buildReferralShareWhatsAppMessage,
+  buildShareWhatsAppUrl,
+} from '../utils/warkopHelpers';
 import { GeometricSideRail } from './GeometricSideRails';
 
 export function CouponsSection() {
-  const referralMessage = [
-    `Yuk makan bareng di *${warkopData.brandName}* (Utan Kayu – Matraman)!`,
-    ``,
-    `Ada promo *Traktir Teman Baru*: kalau kamu baru pertama kali mampir berdua sama aku dan tunjukkan halaman website mereka ke kasir, kamu langsung dapat *Gratis Tambah Telur / Es Teh Manis*!`,
-    ``,
-    `Buka setiap hari 07.00 – 02.00 WIB. Kapan kita mampir?`,
-  ].join('\n');
-
-  const referralHref = buildShareWhatsAppUrl(referralMessage);
+  const referralHref = buildShareWhatsAppUrl(
+    buildReferralShareWhatsAppMessage(),
+  );
 
   return (
     <section

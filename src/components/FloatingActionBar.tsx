@@ -1,6 +1,6 @@
 import { ArrowRight, MessageCircle, ShoppingBag } from 'lucide-react';
-import { warkopData } from '../config/warkopData';
 import {
+  buildGeneralInquiryWhatsAppMessage,
   buildWhatsAppUrl,
   formatRupiah,
 } from '../utils/warkopHelpers';
@@ -16,9 +16,7 @@ export function FloatingActionBar({
   subtotal,
   onOpenCart,
 }: FloatingActionBarProps) {
-  const quickWaHref = buildWhatsAppUrl(
-    `Halo ${warkopData.brandName}, saya mau pesan cepat / tanya menu yang ready sekarang.`,
-  );
+  const quickWaHref = buildWhatsAppUrl(buildGeneralInquiryWhatsAppMessage());
 
   // Saat keranjang terisi: floating pill bar gelap modern (#18110F) dengan subtotal kuning emas & tombol merah
   if (totalQty > 0) {
