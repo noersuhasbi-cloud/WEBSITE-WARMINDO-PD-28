@@ -29,19 +29,25 @@ export function ItemCustomModal({
   const [forPerson, setForPerson] = useState('');
   const [quantity, setQuantity] = useState(1);
 
+  // Reset pilihan hanya saat membuka item baru (bukan saat parent re-render tiap 30 detik)
   useEffect(() => {
     if (!item) return;
     setSelectedIds([]);
     setForPerson('');
     setQuantity(1);
+  }, [item?.id]);
 
+  // Kunci scroll latar & dukung tombol Escape saat modal terbuka
+  useEffect(() => {
+    if (!item) return;
+    const prevOverflow = document.body.style.overflow;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [item, onClose]);

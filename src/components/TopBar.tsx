@@ -7,7 +7,11 @@ import {
   Zap,
 } from 'lucide-react';
 import { warkopData } from '../config/warkopData';
-import { buildWhatsAppUrl, WibStatus } from '../utils/warkopHelpers';
+import {
+  buildWhatsAppUrl,
+  formatHourDot,
+  WibStatus,
+} from '../utils/warkopHelpers';
 
 interface TopBarProps {
   wibStatus: WibStatus;
@@ -121,7 +125,11 @@ export function TopBar({
                   wibStatus.isOpen ? 'bg-[#15803D]' : 'bg-[#F7B917]'
                 }`}
               />
-              <span>{wibStatus.isOpen ? 'Buka s.d. 02.00' : 'Buka 07.00'}</span>
+              <span>
+                {wibStatus.isOpen
+                  ? `Buka s.d. ${formatHourDot(warkopData.operatingHours.closeHour)}`
+                  : `Buka ${formatHourDot(warkopData.operatingHours.openHour)}`}
+              </span>
             </div>
 
             {/* Ikon Keranjang dengan Counter Badge Merah */}

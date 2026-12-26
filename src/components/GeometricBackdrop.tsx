@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import { Star } from 'lucide-react';
 import { warkopData } from '../config/warkopData';
 import { ResilientImage } from './ResilientImage';
@@ -77,6 +77,13 @@ export function HeroTextSideAccent() {
  * Quarter-Circle (90°), Semi-Circle (180°), Full Circle, dan Organic Leaf.
  */
 export const HeroModularCollage = memo(function HeroModularCollage() {
+  const uid = useId().replace(/:/g, '');
+  const goldSunA = `${uid}-gsa`;
+  const crimsonA = `${uid}-ca`;
+  const sunsetA = `${uid}-sa`;
+  const crimsonB = `${uid}-cb`;
+  const goldSunB = `${uid}-gsb`;
+
   return (
     <div className="relative z-10">
       {/* Ornamen latar sudut belakang grid (z-0, tampil mulai sm ke atas agar mobile tetap bersih) */}
@@ -103,21 +110,21 @@ export const HeroModularCollage = memo(function HeroModularCollage() {
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <linearGradient id="pd28GoldSunA" x1="0" y1="0" x2="160" y2="96" gradientUnits="userSpaceOnUse">
+              <linearGradient id={goldSunA} x1="0" y1="0" x2="160" y2="96" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#FDE047" />
                 <stop offset="55%" stopColor="#F7B917" />
                 <stop offset="100%" stopColor="#E59A0D" />
               </linearGradient>
-              <linearGradient id="pd28CrimsonA" x1="0" y1="0" x2="160" y2="96" gradientUnits="userSpaceOnUse">
+              <linearGradient id={crimsonA} x1="0" y1="0" x2="160" y2="96" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#C41E2E" />
                 <stop offset="55%" stopColor="#9A1623" />
                 <stop offset="100%" stopColor="#5E0D17" />
               </linearGradient>
             </defs>
             {/* Quarter-Circle 90° Golden Sun */}
-            <path d="M0 96V0A96 96 0 0 1 96 96H0Z" fill="url(#pd28GoldSunA)" />
+            <path d="M0 96V0A96 96 0 0 1 96 96H0Z" fill={`url(#${goldSunA})`} />
             {/* Full Circle Crimson Maroon */}
-            <circle cx="126" cy="36" r="24" fill="url(#pd28CrimsonA)" />
+            <circle cx="126" cy="36" r="24" fill={`url(#${crimsonA})`} />
             {/* Soft Cream dot */}
             <circle cx="126" cy="76" r="10" fill="#FDE6B0" />
           </svg>
@@ -150,14 +157,14 @@ export const HeroModularCollage = memo(function HeroModularCollage() {
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <linearGradient id="pd28SunsetA" x1="0" y1="0" x2="112" y2="96" gradientUnits="userSpaceOnUse">
+              <linearGradient id={sunsetA} x1="0" y1="0" x2="112" y2="96" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#F7B917" />
                 <stop offset="50%" stopColor="#EA580C" />
                 <stop offset="100%" stopColor="#B81D24" />
               </linearGradient>
             </defs>
             {/* Semi-Circle 180° */}
-            <path d="M8 84A48 48 0 0 1 104 84H8Z" fill="url(#pd28SunsetA)" />
+            <path d="M8 84A48 48 0 0 1 104 84H8Z" fill={`url(#${sunsetA})`} />
             <circle cx="56" cy="22" r="10" fill="#F8D5CE" />
           </svg>
         </div>
@@ -219,23 +226,23 @@ export const HeroModularCollage = memo(function HeroModularCollage() {
               xmlns="http://www.w3.org/2000/svg"
             >
               <defs>
-                <linearGradient id="pd28CrimsonB" x1="0" y1="0" x2="110" y2="120" gradientUnits="userSpaceOnUse">
+                <linearGradient id={crimsonB} x1="0" y1="0" x2="110" y2="120" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#C41E2E" />
                   <stop offset="55%" stopColor="#9A1623" />
                   <stop offset="100%" stopColor="#5E0D17" />
                 </linearGradient>
-                <linearGradient id="pd28GoldSunB" x1="0" y1="0" x2="110" y2="120" gradientUnits="userSpaceOnUse">
+                <linearGradient id={goldSunB} x1="0" y1="0" x2="110" y2="120" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#FDE047" />
                   <stop offset="55%" stopColor="#F7B917" />
                   <stop offset="100%" stopColor="#E59A0D" />
                 </linearGradient>
               </defs>
               {/* Top Quarter-Circle Crimson */}
-              <path d="M4 4H60A56 56 0 0 1 4 60V4Z" fill="url(#pd28CrimsonB)" />
+              <path d="M4 4H60A56 56 0 0 1 4 60V4Z" fill={`url(#${crimsonB})`} />
               {/* Right Blush Circle */}
               <circle cx="84" cy="34" r="20" fill="#F8D5CE" />
               {/* Bottom Quarter-Circle Golden Sun */}
-              <path d="M106 116H46A60 60 0 0 1 106 56V116Z" fill="url(#pd28GoldSunB)" />
+              <path d="M106 116H46A60 60 0 0 1 106 56V116Z" fill={`url(#${goldSunB})`} />
               {/* Accent Cream Circle */}
               <circle cx="24" cy="94" r="14" fill="#FDE6B0" />
             </svg>
@@ -247,84 +254,8 @@ export const HeroModularCollage = memo(function HeroModularCollage() {
 });
 
 /**
- * Aksen sudut Neo-Bauhaus editorial halus untuk section berkanvas terang.
- * Menggunakan warna penyeimbang #FDE6B0 & #F8D5CE dengan opacity rendah (z-0 pointer-events-none).
- */
-export function EditorialSectionCorner({
-  position = 'top-right',
-}: {
-  position?: 'top-right' | 'bottom-left' | 'top-left';
-}) {
-  const positionClass =
-    position === 'top-right'
-      ? 'top-4 right-0'
-      : position === 'bottom-left'
-        ? 'bottom-4 left-0'
-        : 'top-4 left-0';
-
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute z-0 hidden select-none md:block ${positionClass}`}
-    >
-      {position === 'top-right' && (
-        <svg
-          width="170"
-          height="170"
-          viewBox="0 0 170 170"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="opacity-55"
-        >
-          <path d="M170 0H85A85 85 0 0 0 170 85V0Z" fill="#FDE6B0" />
-          <circle cx="56" cy="54" r="22" fill="#F8D5CE" fillOpacity="0.7" />
-          <path
-            d="M170 100A44 44 0 0 0 126 144H170V100Z"
-            fill="#F8D5CE"
-            fillOpacity="0.65"
-          />
-        </svg>
-      )}
-
-      {position === 'bottom-left' && (
-        <svg
-          width="160"
-          height="160"
-          viewBox="0 0 160 160"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="opacity-55"
-        >
-          <path d="M0 160V76A84 84 0 0 1 84 160H0Z" fill="#F8D5CE" fillOpacity="0.7" />
-          <circle cx="106" cy="112" r="20" fill="#FDE6B0" />
-          <path
-            d="M16 58A32 32 0 0 1 80 58H16Z"
-            fill="#FDE6B0"
-            fillOpacity="0.65"
-          />
-        </svg>
-      )}
-
-      {position === 'top-left' && (
-        <svg
-          width="156"
-          height="156"
-          viewBox="0 0 156 156"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="opacity-50"
-        >
-          <path d="M0 0H78A78 78 0 0 1 0 78V0Z" fill="#FDE6B0" />
-          <circle cx="104" cy="40" r="18" fill="#F8D5CE" />
-        </svg>
-      )}
-    </div>
-  );
-}
-
-/**
  * Motif geometris emas halus (z-0 pointer-events-none) khusus blok gelap
- * Menu Rahasia (#680E17 / Crimson Maroon Gradient) dan Struk Digital B2B (#18110F).
+ * Menu Rahasia (#680E17 / Crimson Maroon Gradient) dan Ringkasan Pesanan (#18110F).
  */
 export const DarkBlockGoldMotif = memo(function DarkBlockGoldMotif({
   variant = 'maroon',

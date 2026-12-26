@@ -26,8 +26,14 @@ export interface WibStatus {
 
 /** Format nominal ke Rupiah konsisten tanpa desimal (contoh: Rp10.000) */
 export function formatRupiah(amount: number): string {
-  const rounded = Math.round(amount);
+  const safe = Number.isFinite(amount) ? amount : 0;
+  const rounded = Math.round(safe);
   return `Rp${rounded.toLocaleString('id-ID')}`;
+}
+
+export function formatHourDot(hour: number): string {
+  const normalized = ((Math.trunc(hour) % 24) + 24) % 24;
+  return `${String(normalized).padStart(2, '0')}.00`;
 }
 
 /** Hitung status buka/tutup secara real-time berdasarkan waktu Jakarta (WIB / Asia/Jakarta) */
@@ -36,18 +42,32 @@ export function getWibOperatingStatus(
   closeHour = warkopData.operatingHours.closeHour,
 ): WibStatus {
   const now = new Date();
-  const formatter = new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
+  let hour = 12;
+  let minuteStr = '00';
 
-  const parts = formatter.formatToParts(now);
-  const hourStr = parts.find((p) => p.type === 'hour')?.value ?? '12';
-  const minuteStr = parts.find((p) => p.type === 'minute')?.value ?? '00';
-  const hour = Number.parseInt(hourStr, 10) % 24;
+  try {
+    const formatter = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+
+    const parts = formatter.formatToParts(now);
+    const hourStr = parts.find((p) => p.type === 'hour')?.value ?? '12';
+    minuteStr = parts.find((p) => p.type === 'minute')?.value ?? '00';
+    hour = Number.parseInt(hourStr, 10) % 24;
+  } catch {
+    // Fallback UTC+7 (WIB) jika browser lama tidak mendukung timeZone Asia/Jakarta
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    const wibDate = new Date(utcMs + 7 * 3600000);
+    hour = wibDate.getHours();
+    minuteStr = String(wibDate.getMinutes()).padStart(2, '0');
+  }
+
   const currentWibTime = `${String(hour).padStart(2, '0')}.${minuteStr} WIB`;
+  const openText = formatHourDot(openHour);
+  const closeText = formatHourDot(closeHour);
 
   // Menangani jam buka lintas tengah malam (misal 07.00 - 02.00 WIB)
   const isOpen =
@@ -58,7 +78,7 @@ export function getWibOperatingStatus(
   if (isOpen) {
     return {
       isOpen: true,
-      shortLabel: `Buka s.d. 0${closeHour}.00 WIB`,
+      shortLabel: `Buka s.d. ${closeText} WIB`,
       detailLabel: `Sekarang ${currentWibTime} · Dapur aktif melayani pesanan`,
       currentWibTime,
     };
@@ -66,29 +86,34 @@ export function getWibOperatingStatus(
 
   return {
     isOpen: false,
-    shortLabel: `Buka Jam 0${openHour}.00 · Pre-Order Aktif`,
-    detailLabel: `Sekarang ${currentWibTime} · Pesanan akan diproses mulai pukul 0${openHour}.00 WIB`,
+    shortLabel: `Buka Jam ${openText} · Pre-Order Aktif`,
+    detailLabel: `Sekarang ${currentWibTime} · Pesanan akan diproses mulai pukul ${openText} WIB`,
     currentWibTime,
   };
 }
 
 export function getCartEntryUnitPrice(entry: CartEntry): number {
-  const optionsSum = entry.selectedOptions.reduce(
-    (sum, opt) => sum + opt.extraPrice,
+  const options = Array.isArray(entry.selectedOptions)
+    ? entry.selectedOptions
+    : [];
+  const optionsSum = options.reduce(
+    (sum, opt) => sum + (Number.isFinite(opt.extraPrice) ? opt.extraPrice : 0),
     0,
   );
-  return entry.basePrice + optionsSum;
+  const base = Number.isFinite(entry.basePrice) ? entry.basePrice : 0;
+  return base + optionsSum;
 }
 
 export function getCartSubtotal(items: CartEntry[]): number {
   return items.reduce(
-    (sum, item) => sum + getCartEntryUnitPrice(item) * item.quantity,
+    (sum, item) =>
+      sum + getCartEntryUnitPrice(item) * Math.max(0, item.quantity || 0),
     0,
   );
 }
 
 export function getCartTotalQty(items: CartEntry[]): number {
-  return items.reduce((sum, item) => sum + item.quantity, 0);
+  return items.reduce((sum, item) => sum + Math.max(0, item.quantity || 0), 0);
 }
 
 export function buildWhatsAppUrl(
@@ -139,17 +164,24 @@ export function buildCartWhatsAppMessage(params: {
   const { items, deliveryMethod, customerName, notes, needPosReceipt } = params;
   const subtotal = getCartSubtotal(items);
 
-  // Kelompokkan pesanan berdasarkan kolom "Untuk Siapa?" agar mudah dibungkus saat Mode Patungan
-  const grouped = new Map<string, CartEntry[]>();
+  // Kelompokkan pesanan secara case-insensitive berdasarkan kolom "Untuk Siapa?" agar rapi saat Mode Patungan
+  const grouped = new Map<string, { displayName: string; entries: CartEntry[] }>();
   for (const entry of items) {
-    const personKey = entry.forPerson.trim() || '__TANPA_NAMA__';
-    const existing = grouped.get(personKey) ?? [];
-    existing.push(entry);
-    grouped.set(personKey, existing);
+    const trimmed = entry.forPerson.trim();
+    const personKey = trimmed ? trimmed.toLowerCase() : '__tanpa_nama__';
+    const existing = grouped.get(personKey);
+    if (existing) {
+      existing.entries.push(entry);
+    } else {
+      grouped.set(personKey, {
+        displayName: trimmed || 'Pesanan Umum',
+        entries: [entry],
+      });
+    }
   }
 
   const hasMultiplePeople =
-    grouped.size > 1 || (grouped.size === 1 && !grouped.has('__TANPA_NAMA__'));
+    grouped.size > 1 || (grouped.size === 1 && !grouped.has('__tanpa_nama__'));
 
   const lines: string[] = [
     `*PESANAN BARU — ${warkopData.brandName}*`,
@@ -161,11 +193,13 @@ export function buildCartWhatsAppMessage(params: {
   ];
 
   if (hasMultiplePeople) {
-    for (const [person, personItems] of grouped.entries()) {
+    for (const [personKey, group] of grouped.entries()) {
       const heading =
-        person === '__TANPA_NAMA__' ? 'Pesanan Umum' : `Untuk: ${person}`;
+        personKey === '__tanpa_nama__'
+          ? 'Pesanan Umum'
+          : `Untuk: ${group.displayName}`;
       lines.push(`*${heading}*`);
-      for (const entry of personItems) {
+      for (const entry of group.entries) {
         const unitPrice = getCartEntryUnitPrice(entry);
         const lineTotal = unitPrice * entry.quantity;
         const secretTag = entry.isSecret ? ' [Menu Rahasia]' : '';
@@ -204,7 +238,7 @@ export function buildCartWhatsAppMessage(params: {
   }
 
   if (needPosReceipt) {
-    lines.push(`*Nota Digital POS:* Ya, mohon kirimkan nota digital resmi.`);
+    lines.push(`*Struk / Nota Rapi:* Ya, mohon sertakan struk/nota rapi (buat kas / kantor).`);
   }
 
   if (notes.trim()) {
@@ -243,14 +277,14 @@ export function buildB2BWhatsAppMessage(params: {
   const extras: string[] = [];
   if (includeSticker) extras.push('Stiker Ucapan / Nama Donatur');
   if (includePhotoProof) extras.push('Foto Bukti Serah Terima ke Lokasi');
-  if (includePosReceipt) extras.push('Nota/Struk Digital Resmi POS (SPJ/Kas)');
+  if (includePosReceipt) extras.push('Struk / Kuitansi Rapi (Bisa untuk SPJ)');
 
   const lines = [
-    `*KONSULTASI & KUNCI SLOT PAKET B2B — ${warkopData.brandName}*`,
+    `*PESANAN RAME-RAME / JUMAT BERKAH — ${warkopData.brandName}*`,
     `--------------------------------`,
     `*Jumlah Pesanan:* ${cups} Cup${bonusCups > 0 ? ` (+ Bonus Gratis ${bonusCups} Cup = Total ${cups + bonusCups} Cup)` : ''}`,
     `*Varian Bubur:* ${variant} (Santan dipisah agar tetap segar)`,
-    `*Estimasi Biaya:* ${formatRupiah(estimatedTotal)}`,
+    `*Perkiraan Biaya:* ${formatRupiah(estimatedTotal)}`,
     `*Pengiriman (Pre-Order H-1):* ${
       freeCourier
         ? 'Subsidi Kurir Instan Termasuk (Paket >= 50 Cup, area Matraman–Utan Kayu)'

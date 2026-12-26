@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
 
 interface ResilientImageProps {
@@ -17,6 +17,10 @@ export const ResilientImage = memo(function ResilientImage({
   eager = false,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   if (hasError || !src) {
     return (

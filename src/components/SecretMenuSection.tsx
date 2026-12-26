@@ -42,7 +42,7 @@ export function SecretMenuSection({
   return (
     <section
       id="menu-rahasia"
-      className="scroll-mt-24 relative overflow-x-clip py-10 sm:py-14 md:py-24"
+      className="scroll-mt-28 relative overflow-x-clip py-10 sm:py-14 md:py-24 lg:scroll-mt-20"
     >
       {/* Sisi Kiri & Kanan: Preset A (Kuning Emas Spanduk + RingOutline Marun) kontras di samping kartu marun */}
       <GeometricSideRail

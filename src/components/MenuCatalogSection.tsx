@@ -93,7 +93,7 @@ export function MenuCatalogSection({
   return (
     <section
       id="menu"
-      className="scroll-mt-24 relative overflow-x-clip py-10 sm:py-14 md:py-24"
+      className="scroll-mt-28 relative overflow-x-clip py-10 sm:py-14 md:py-24 lg:scroll-mt-20"
     >
       {/* Band 1 (top 6% — sejajar filter & baris Bubur): Kiri = Preset C, Kanan = Preset A */}
       <GeometricSideRail

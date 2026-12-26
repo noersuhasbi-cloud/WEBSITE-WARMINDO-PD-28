@@ -32,6 +32,7 @@ export function B2BCalculatorSection() {
   const cfg = warkopData.b2bPackages;
 
   const [cups, setCups] = useState<number>(50);
+  const [cupsInput, setCupsInput] = useState<string>('50');
   const [variant, setVariant] = useState<BuburVariant>(
     'Mix 50:50 (Kacang Hijau + Ketan Hitam)',
   );
@@ -52,8 +53,11 @@ export function B2BCalculatorSection() {
   const nextBonusRemainder =
     cfg.bonusEveryCups - (safeCups % cfg.bonusEveryCups);
 
-  const sliderPercent =
-    ((safeCups - cfg.minOrder) / (cfg.maxOrder - cfg.minOrder)) * 100;
+  const rangeSpan = Math.max(1, cfg.maxOrder - cfg.minOrder);
+  const sliderPercent = Math.max(
+    0,
+    Math.min(100, ((safeCups - cfg.minOrder) / rangeSpan) * 100),
+  );
 
   const waMessage = buildB2BWhatsAppMessage({
     cups: safeCups,
@@ -68,19 +72,35 @@ export function B2BCalculatorSection() {
   });
   const waHref = buildWhatsAppUrl(waMessage);
 
+  const applyCups = (nextVal: number) => {
+    const clamped = Math.max(cfg.minOrder, Math.min(cfg.maxOrder, nextVal));
+    setCups(clamped);
+    setCupsInput(String(clamped));
+  };
+
   const handleNumericInput = (val: string) => {
-    const parsed = Number.parseInt(val, 10);
-    if (Number.isNaN(parsed)) {
-      setCups(cfg.minOrder);
-      return;
+    const digitsOnly = val.replace(/[^0-9]/g, '');
+    setCupsInput(digitsOnly);
+    if (!digitsOnly) return;
+    const parsed = Number.parseInt(digitsOnly, 10);
+    if (!Number.isNaN(parsed)) {
+      setCups(Math.min(cfg.maxOrder, Math.max(1, parsed)));
     }
-    setCups(Math.min(cfg.maxOrder, Math.max(1, parsed)));
+  };
+
+  const handleNumericBlur = () => {
+    const parsed = Number.parseInt(cupsInput, 10);
+    if (Number.isNaN(parsed)) {
+      applyCups(cfg.minOrder);
+    } else {
+      applyCups(parsed);
+    }
   };
 
   return (
     <section
       id="jumat-berkah"
-      className="scroll-mt-24 relative overflow-x-clip py-10 sm:py-14 md:py-24"
+      className="scroll-mt-28 relative overflow-x-clip py-10 sm:py-14 md:py-24 lg:scroll-mt-20"
     >
       {/* Transisi putih di kanan atas judul B2B: Preset D super lembut */}
       <GeometricSideRail
@@ -145,7 +165,7 @@ export function B2BCalculatorSection() {
                       <button
                         key={preset.id}
                         type="button"
-                        onClick={() => setCups(preset.cups)}
+                        onClick={() => applyCups(preset.cups)}
                         className={`min-h-[52px] cursor-pointer rounded-xl px-2 py-2 text-center transition-all duration-150 ${
                           isActive
                             ? 'bg-[#C41E2E] text-white shadow-xs'
@@ -180,12 +200,13 @@ export function B2BCalculatorSection() {
                   <div className="flex items-center gap-2">
                     <input
                       id="b2b-cups-input"
-                      type="number"
-                      min={cfg.minOrder}
-                      max={cfg.maxOrder}
-                      value={cups}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={3}
+                      value={cupsInput}
                       onChange={(e) => handleNumericInput(e.target.value)}
-                      onBlur={() => setCups(safeCups)}
+                      onBlur={handleNumericBlur}
                       className="tabular-price min-h-[40px] w-24 rounded-full border border-[#ECE6DD] bg-[#FAF7F2] px-3 py-1.5 text-center text-sm font-extrabold text-[#C41E2E] focus:border-[#C41E2E] focus:bg-white focus:outline-none"
                     />
                     <span className="text-xs font-bold text-[#5C514B]">Cup</span>
@@ -200,7 +221,7 @@ export function B2BCalculatorSection() {
                     max={cfg.maxOrder}
                     step={5}
                     value={safeCups}
-                    onChange={(e) => setCups(Number(e.target.value))}
+                    onChange={(e) => applyCups(Number(e.target.value))}
                     style={{
                       background: `linear-gradient(90deg, #C41E2E 0%, #F7B917 ${sliderPercent}%, #ECE6DD ${sliderPercent}%)`,
                     }}

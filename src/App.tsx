@@ -36,12 +36,55 @@ const TRACKED_SECTIONS = [
   'lokasi',
 ];
 
+function isValidOption(opt: unknown): opt is CustomOption {
+  if (!opt || typeof opt !== 'object') return false;
+  const candidate = opt as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.label === 'string' &&
+    typeof candidate.extraPrice === 'number' &&
+    Number.isFinite(candidate.extraPrice)
+  );
+}
+
 function loadSavedCart(): CartEntry[] {
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    const sanitized: CartEntry[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      const c = item as Record<string, unknown>;
+      if (
+        typeof c.key !== 'string' ||
+        typeof c.itemId !== 'string' ||
+        typeof c.name !== 'string' ||
+        typeof c.basePrice !== 'number' ||
+        !Number.isFinite(c.basePrice) ||
+        c.basePrice < 0 ||
+        typeof c.quantity !== 'number' ||
+        !Number.isFinite(c.quantity) ||
+        c.quantity <= 0
+      ) {
+        continue;
+      }
+      const selectedOptions = Array.isArray(c.selectedOptions)
+        ? c.selectedOptions.filter(isValidOption)
+        : [];
+      sanitized.push({
+        key: c.key,
+        itemId: c.itemId,
+        name: c.name,
+        basePrice: c.basePrice,
+        selectedOptions,
+        forPerson: typeof c.forPerson === 'string' ? c.forPerson : '',
+        quantity: Math.min(99, Math.max(1, Math.trunc(c.quantity))),
+        isSecret: Boolean(c.isSecret),
+      });
+    }
+    return sanitized;
   } catch {
     return [];
   }
@@ -126,57 +169,68 @@ export default function App() {
   }, []);
 
   const existingPeople = useMemo(() => {
-    const unique = new Set<string>();
+    const seen = new Map<string, string>();
     for (const entry of cartItems) {
-      if (entry.forPerson.trim()) {
-        unique.add(entry.forPerson.trim());
+      const trimmed = entry.forPerson.trim();
+      if (trimmed) {
+        const lower = trimmed.toLowerCase();
+        if (!seen.has(lower)) {
+          seen.set(lower, trimmed);
+        }
       }
     }
-    return Array.from(unique);
+    return Array.from(seen.values());
   }, [cartItems]);
 
   const totalQty = useMemo(() => getCartTotalQty(cartItems), [cartItems]);
   const subtotal = useMemo(() => getCartSubtotal(cartItems), [cartItems]);
 
-  const handleScrollToMenu = () => {
+  const handleOpenCart = useCallback(() => setIsCartOpen(true), []);
+  const handleCloseCart = useCallback(() => setIsCartOpen(false), []);
+  const handleCloseModal = useCallback(() => setActiveModalTarget(null), []);
+
+  const handleScrollToMenu = useCallback(() => {
     const menuEl = document.getElementById('menu');
     if (menuEl) {
       menuEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
+  }, []);
 
   // Tambah cepat +1 porsi standar dari kartu katalog (stepper - 1 +)
-  const handleQuickAddItem = (item: MenuItem) => {
-    const key = makeCartKey(item.id, [], '');
-    setCartItems((prev) => {
-      const idx = prev.findIndex((entry) => entry.key === key);
-      if (idx >= 0) {
-        const updated = [...prev];
-        updated[idx] = {
-          ...updated[idx],
-          quantity: updated[idx].quantity + 1,
-        };
-        return updated;
-      }
-      return [
-        ...prev,
-        {
-          key,
-          itemId: item.id,
-          name: item.name,
-          basePrice: item.price,
-          selectedOptions: [],
-          forPerson: '',
-          quantity: 1,
-          isSecret: false,
-        },
-      ];
-    });
-    showToast(`${item.name} ditambahkan`);
-  };
+  const handleQuickAddItem = useCallback(
+    (item: MenuItem) => {
+      const key = makeCartKey(item.id, [], '');
+      setCartItems((prev) => {
+        const idx = prev.findIndex((entry) => entry.key === key);
+        if (idx >= 0) {
+          const updated = [...prev];
+          updated[idx] = {
+            ...updated[idx],
+            quantity: Math.min(99, updated[idx].quantity + 1),
+          };
+          return updated;
+        }
+        return [
+          ...prev,
+          {
+            key,
+            itemId: item.id,
+            name: item.name,
+            basePrice: item.price,
+            selectedOptions: [],
+            forPerson: '',
+            quantity: 1,
+            isSecret: false,
+          },
+        ];
+      });
+      showToast(`${item.name} ditambahkan`);
+    },
+    [showToast],
+  );
 
   // Kurangi 1 porsi dari kartu katalog (prioritaskan entri standar, lalu entri terakhir milik item tersebut)
-  const handleQuickDecrementItem = (item: MenuItem) => {
+  const handleQuickDecrementItem = useCallback((item: MenuItem) => {
     const defaultKey = makeCartKey(item.id, [], '');
     setCartItems((prev) => {
       let targetIdx = prev.findIndex((entry) => entry.key === defaultKey);
@@ -199,82 +253,85 @@ export default function App() {
       }
       return updated;
     });
-  };
+  }, []);
 
-  const handleOpenCustomModal = (item: MenuItem) => {
+  const handleOpenCustomModal = useCallback((item: MenuItem) => {
     setActiveModalTarget({ item, isSecret: false });
-  };
+  }, []);
 
-  const handleChooseSecretItem = (secret: SecretMenuItem) => {
+  const handleChooseSecretItem = useCallback((secret: SecretMenuItem) => {
     setActiveModalTarget({
       item: toSecretAsMenuItem(secret),
       isSecret: true,
     });
-  };
+  }, []);
 
-  const handleConfirmAddToCart = ({
-    item,
-    selectedOptions,
-    forPerson,
-    quantity,
-    isSecret,
-  }: {
-    item: MenuItem;
-    selectedOptions: CustomOption[];
-    forPerson: string;
-    quantity: number;
-    isSecret?: boolean;
-  }) => {
-    const key = makeCartKey(item.id, selectedOptions, forPerson);
-    setCartItems((prev) => {
-      const idx = prev.findIndex((entry) => entry.key === key);
-      if (idx >= 0) {
-        const updated = [...prev];
-        updated[idx] = {
-          ...updated[idx],
-          quantity: updated[idx].quantity + quantity,
-        };
-        return updated;
-      }
-      return [
-        ...prev,
-        {
-          key,
-          itemId: item.id,
-          name: item.name,
-          basePrice: item.price,
-          selectedOptions,
-          forPerson,
-          quantity,
-          isSecret,
-        },
-      ];
-    });
+  const handleConfirmAddToCart = useCallback(
+    ({
+      item,
+      selectedOptions,
+      forPerson,
+      quantity,
+      isSecret,
+    }: {
+      item: MenuItem;
+      selectedOptions: CustomOption[];
+      forPerson: string;
+      quantity: number;
+      isSecret?: boolean;
+    }) => {
+      const key = makeCartKey(item.id, selectedOptions, forPerson);
+      setCartItems((prev) => {
+        const idx = prev.findIndex((entry) => entry.key === key);
+        if (idx >= 0) {
+          const updated = [...prev];
+          updated[idx] = {
+            ...updated[idx],
+            quantity: Math.min(99, updated[idx].quantity + quantity),
+          };
+          return updated;
+        }
+        return [
+          ...prev,
+          {
+            key,
+            itemId: item.id,
+            name: item.name,
+            basePrice: item.price,
+            selectedOptions,
+            forPerson,
+            quantity: Math.min(99, Math.max(1, quantity)),
+            isSecret,
+          },
+        ];
+      });
 
-    const personSuffix = forPerson ? ` (untuk ${forPerson})` : '';
-    showToast(`${item.name}${personSuffix} ditambahkan`);
-  };
+      const personSuffix = forPerson ? ` (untuk ${forPerson})` : '';
+      showToast(`${item.name}${personSuffix} ditambahkan`);
+    },
+    [showToast],
+  );
 
-  const handleUpdateQty = (key: string, delta: number) => {
+  const handleUpdateQty = useCallback((key: string, delta: number) => {
     setCartItems((prev) =>
       prev
         .map((entry) =>
           entry.key === key
-            ? { ...entry, quantity: entry.quantity + delta }
+            ? { ...entry, quantity: Math.min(99, entry.quantity + delta) }
             : entry,
         )
         .filter((entry) => entry.quantity > 0),
     );
-  };
+  }, []);
 
-  const handleRemoveItem = (key: string) => {
+  const handleRemoveItem = useCallback((key: string) => {
     setCartItems((prev) => prev.filter((entry) => entry.key !== key));
-  };
+  }, []);
 
-  const handleClearCart = () => {
+  const handleClearCart = useCallback(() => {
     setCartItems([]);
     showToast('Keranjang dikosongkan');
-  };
+  }, [showToast]);
 
   return (
     <div className="pd28-canvas-bg relative min-h-screen overflow-x-clip text-[#18110F]">
@@ -286,7 +343,7 @@ export default function App() {
         wibStatus={wibStatus}
         totalQty={totalQty}
         activeSection={activeSection}
-        onOpenCart={() => setIsCartOpen(true)}
+        onOpenCart={handleOpenCart}
       />
 
       <main className="relative z-10">
@@ -306,7 +363,7 @@ export default function App() {
         {/* 5. Spotlight Menu Rahasia PD 28 (#680E17 + 3 Kartu Putih Bersih) */}
         <SecretMenuSection onSelectSecretItem={handleChooseSecretItem} />
 
-        {/* 6. Kalkulator Paket B2B Jumat Berkah (Split Spotlight + Struk #18110F) */}
+        {/* 6. Kalkulator Paket Jumat Berkah (Split Spotlight + Struk #18110F) */}
         <B2BCalculatorSection />
 
         {/* 7. Spotlight Program Porsi Gantung */}
@@ -324,7 +381,7 @@ export default function App() {
         item={activeModalTarget?.item ?? null}
         isSecret={activeModalTarget?.isSecret ?? false}
         existingPeople={existingPeople}
-        onClose={() => setActiveModalTarget(null)}
+        onClose={handleCloseModal}
         onConfirmAdd={handleConfirmAddToCart}
       />
 
@@ -332,7 +389,7 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         items={cartItems}
-        onClose={() => setIsCartOpen(false)}
+        onClose={handleCloseCart}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
@@ -342,7 +399,7 @@ export default function App() {
       <FloatingActionBar
         totalQty={totalQty}
         subtotal={subtotal}
-        onOpenCart={() => setIsCartOpen(true)}
+        onOpenCart={handleOpenCart}
       />
 
       {/* Toast Umpan Balik Ringan */}

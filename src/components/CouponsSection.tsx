@@ -17,7 +17,7 @@ export function CouponsSection() {
   return (
     <section
       id="kupon"
-      className="scroll-mt-24 relative overflow-x-clip py-10 md:py-16"
+      className="scroll-mt-28 relative overflow-x-clip py-10 md:py-16 lg:scroll-mt-20"
     >
       {/* Sisi Kiri Bawah (mengisi area kosong bawah kupon Google Maps): Preset C */}
       <GeometricSideRail

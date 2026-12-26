@@ -34,7 +34,7 @@ export function LocationFooterSection({
       {/* Bento Lokasi & Google Maps */}
       <section
         id="lokasi"
-        className="scroll-mt-24 relative overflow-x-clip py-10 sm:py-14 md:py-24"
+        className="scroll-mt-28 relative overflow-x-clip py-10 sm:py-14 md:py-24 lg:scroll-mt-20"
       >
         {/* Area putih samping judul Lokasi: Preset D sangat halus */}
         <GeometricSideRail
