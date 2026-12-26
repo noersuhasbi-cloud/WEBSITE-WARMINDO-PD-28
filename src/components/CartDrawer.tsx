@@ -170,7 +170,7 @@ export function CartDrawer({
               Keranjang Masih Kosong
             </h3>
             <p className="mt-1.5 max-w-xs text-sm text-[#5C514B]">
-              Pilih Bubur Hangat, Indomie Racikan, atau Menu Rahasia dulu, lalu
+              Pilih Bubur Hangat, Indomie Racikan, atau Minuman segar dulu, lalu
               kirim pesanan rapi langsung ke WhatsApp.
             </p>
             <button

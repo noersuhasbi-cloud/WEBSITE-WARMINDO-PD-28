@@ -22,7 +22,6 @@ interface TopBarProps {
 
 const NAV_LINKS = [
   { id: 'menu', href: '#menu', label: 'Menu' },
-  { id: 'menu-rahasia', href: '#menu-rahasia', label: 'Menu Rahasia' },
   { id: 'jumat-berkah', href: '#jumat-berkah', label: 'Jumat Berkah' },
   { id: 'porsi-gantung', href: '#porsi-gantung', label: 'Porsi Gantung' },
   { id: 'lokasi', href: '#lokasi', label: 'Lokasi' },

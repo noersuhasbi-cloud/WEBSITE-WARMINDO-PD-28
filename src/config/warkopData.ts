@@ -171,19 +171,19 @@ export const warkopData: WarkopConfig = {
   tagline: 'Warmindo & Spesialis Bubur Hangat',
   areaLabel: 'WARMINDO · UTAN KAYU – MATRAMAN',
 
-  // TODO PEMILIK: Ganti dengan nomor WhatsApp kasir Warkop PD 28 (format 628xxx)
-  whatsappNumber: '6281234567890',
+  // Nomor WhatsApp resmi kasir Warkop PD 28 (+62 896-0329-7246)
+  whatsappNumber: '6289603297246',
 
-  // TODO PEMILIK: Ganti dengan link Share & Embed Google Maps titik persis Warkop PD 28
+  // Tautan Google Maps & Embed resmi Warkop PD 28
   googleMapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Utan+Kayu+Galur+Sari+Matraman+Jakarta+Timur',
+    'https://www.google.com/maps/search/?api=1&query=WARKOP+PD+28,+Jl.+Galur+Sari+No.+28,+RT.2/RW.1,+Utan+Kayu+Sel.,+Kec.+Matraman,+Kota+Jakarta+Timur,+Daerah+Khusus+Ibukota+Jakarta+13120',
   googleMapsEmbedUrl:
-    'https://www.google.com/maps?q=Utan+Kayu+Utara+Matraman+Jakarta+Timur&output=embed',
+    'https://maps.google.com/maps?q=WARKOP+PD+28,+Jl.+Galur+Sari+No.+28,+Utan+Kayu+Sel.,+Matraman,+Jakarta+Timur+13120&t=&z=17&ie=UTF8&iwloc=&output=embed',
   googleReviewUrl:
-    'https://www.google.com/maps/search/?api=1&query=Warkop+PD+28+Utan+Kayu+Matraman+Jakarta+Timur',
+    'https://www.google.com/maps/search/?api=1&query=WARKOP+PD+28,+Jl.+Galur+Sari+No.+28,+RT.2/RW.1,+Utan+Kayu+Sel.,+Kec.+Matraman,+Kota+Jakarta+Timur,+Daerah+Khusus+Ibukota+Jakarta+13120',
 
   addressText:
-    'Jl. Galur Sari Raya / Area Utan Kayu, Kec. Matraman, Jakarta Timur 13120',
+    'WARKOP PD 28, Jl. Galur Sari No. 28, RT.2/RW.1, Utan Kayu Sel., Kec. Matraman, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13120',
   landmarkText:
     'Dekat akses Galur Sari – Utan Kayu, mudah dijangkau 3–10 menit dari Puskesmas Matraman, area kos Utan Kayu, & Jl. Pramuka.',
   seatingInfo: 'Area Indoor adem & Outdoor santai untuk nongkrong atau makan cepat',

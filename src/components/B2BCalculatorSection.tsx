@@ -100,7 +100,7 @@ export function B2BCalculatorSection() {
   return (
     <section
       id="jumat-berkah"
-      className="scroll-mt-28 relative overflow-x-clip py-10 sm:py-14 md:py-24 lg:scroll-mt-20"
+      className="scroll-mt-28 relative overflow-x-clip pt-6 pb-10 sm:pt-10 sm:pb-14 md:pt-14 md:pb-24 lg:scroll-mt-20"
     >
       {/* Transisi putih di kanan atas judul B2B: Preset D super lembut */}
       <GeometricSideRail

@@ -253,7 +253,7 @@ export function LocationFooterSection({
                 {warkopData.brandName} — {warkopData.tagline}
               </p>
               <p className="text-xs text-[#5C514B]">
-                Utan Kayu – Galur Sari – Matraman, Jakarta Timur ·{' '}
+                {warkopData.addressText} ·{' '}
                 {warkopData.operatingHours.displayText}
               </p>
             </div>
@@ -262,9 +262,6 @@ export function LocationFooterSection({
           <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-[#5C514B]">
             <a href="#menu" className="hover:text-[#18110F]">
               Menu
-            </a>
-            <a href="#menu-rahasia" className="hover:text-[#18110F]">
-              Menu Rahasia
             </a>
             <a href="#jumat-berkah" className="hover:text-[#18110F]">
               Jumat Berkah

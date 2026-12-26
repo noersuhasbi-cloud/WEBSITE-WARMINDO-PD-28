@@ -4,7 +4,6 @@ import {
   CustomOption,
   MenuCategory,
   MenuItem,
-  SecretMenuItem,
 } from './config/warkopData';
 import {
   CartEntry,
@@ -12,14 +11,12 @@ import {
   getCartTotalQty,
   getWibOperatingStatus,
   makeCartKey,
-  toSecretAsMenuItem,
 } from './utils/warkopHelpers';
 import { TopBar } from './components/TopBar';
 import { HeroSection } from './components/HeroSection';
 import { MenuCatalogSection } from './components/MenuCatalogSection';
 import { ItemCustomModal } from './components/ItemCustomModal';
 import { CartDrawer } from './components/CartDrawer';
-import { SecretMenuSection } from './components/SecretMenuSection';
 import { B2BCalculatorSection } from './components/B2BCalculatorSection';
 import { PorsiGantungSection } from './components/PorsiGantungSection';
 import { CouponsSection } from './components/CouponsSection';
@@ -30,7 +27,6 @@ import { PageAmbientBackdrop } from './components/GeometricBackdrop';
 const CART_STORAGE_KEY = 'warkop_pd28_cart_v1';
 const TRACKED_SECTIONS = [
   'menu',
-  'menu-rahasia',
   'jumat-berkah',
   'porsi-gantung',
   'lokasi',
@@ -259,13 +255,6 @@ export default function App() {
     setActiveModalTarget({ item, isSecret: false });
   }, []);
 
-  const handleChooseSecretItem = useCallback((secret: SecretMenuItem) => {
-    setActiveModalTarget({
-      item: toSecretAsMenuItem(secret),
-      isSecret: true,
-    });
-  }, []);
-
   const handleConfirmAddToCart = useCallback(
     ({
       item,
@@ -360,10 +349,7 @@ export default function App() {
           cartItems={cartItems}
         />
 
-        {/* 5. Spotlight Menu Rahasia PD 28 (#680E17 + 3 Kartu Putih Bersih) */}
-        <SecretMenuSection onSelectSecretItem={handleChooseSecretItem} />
-
-        {/* 6. Kalkulator Paket Jumat Berkah (Split Spotlight + Struk #18110F) */}
+        {/* 5. Kalkulator Paket Jumat Berkah (Split Spotlight + Struk #18110F) */}
         <B2BCalculatorSection />
 
         {/* 7. Spotlight Program Porsi Gantung */}
